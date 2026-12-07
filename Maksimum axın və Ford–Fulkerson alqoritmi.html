@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maksimum axın və Ford–Falkerson alqoritmi: sıfırdan</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f7f8;--surf:#ffffff;--ink:#14262e;--mute:#546a73;--line:#cfdde2;--pipe:#0b7a8f;--hot:#d9480f;--cut:#b4236b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a20;--surf:#14262e;--ink:#e3f0f3;--mute:#93aeb7;--line:#27424c;--pipe:#4cc3d9;--hot:#ff9b5e;--cut:#ff7ab8}}
+:root[data-theme="dark"]{--bg:#0d1a20;--surf:#14262e;--ink:#e3f0f3;--mute:#93aeb7;--line:#27424c;--pipe:#4cc3d9;--hot:#ff9b5e;--cut:#ff7ab8}
+html{height:100%;scroll-padding-top:60px;color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Georgia,"Times New Roman",serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5;display:flex;gap:4px;overflow-x:auto;padding:8px 14px;font:14px system-ui,sans-serif}
+nav a{color:var(--mute);text-decoration:none;padding:5px 10px;border-radius:6px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--surf);color:var(--ink);outline:2px solid var(--pipe)}
+header{padding:52px 20px 30px;max-width:900px;margin:auto}
+h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.1;margin:0 0 14px;letter-spacing:-.02em}
+header p{font-size:1.15rem;color:var(--mute);max-width:60ch;margin:0}
+main{max-width:900px;margin:auto;padding:0 20px 60px}
+section{padding-top:34px}
+h2{font-size:1.65rem;margin:0 0 10px;border-bottom:2px solid var(--pipe);padding-bottom:6px}
+h3{font-size:1.15rem;margin:20px 0 6px}
+p,li{max-width:70ch}
+.box{background:var(--surf);border:1px solid var(--line);border-left:4px solid var(--pipe);padding:12px 16px;border-radius:6px;margin:14px 0}
+.box.warn{border-left-color:var(--hot)}
+.box p{margin:6px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surf);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:15px system-ui,sans-serif;background:var(--surf)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--bg)}
+figure{margin:16px 0;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:system-ui,sans-serif}
+figure svg{width:100%;max-width:560px;height:auto;display:block;margin:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px;text-align:center}
+svg text{font:600 15px system-ui,sans-serif;fill:var(--ink)}
+svg .sm{font-size:13px;font-weight:500;fill:var(--mute)}
+svg .w{fill:var(--surf)}
+.nd{fill:var(--surf);stroke:var(--pipe);stroke-width:3}
+.nd.e{fill:var(--pipe)}
+.ed{stroke:var(--pipe);stroke-width:3;fill:none;marker-end:url(#arr)}
+.ed.h{stroke:var(--hot);marker-end:url(#arh)}
+.ed.c{stroke:var(--cut);marker-end:url(#arc)}
+.ed.d{stroke-dasharray:7 5}
+.lb{stroke:var(--surf);stroke-width:4;paint-order:stroke}
+.viz{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0;font-family:system-ui,sans-serif}
+.viz svg{width:100%;height:auto;display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,select{font:15px system-ui,sans-serif;padding:8px 14px;border-radius:6px;border:1px solid var(--pipe);background:var(--surf);color:var(--ink);cursor:pointer}
+button.p{background:var(--pipe);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.p{color:#06171c}}
+button:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#log{font:14px/1.5 system-ui,sans-serif;max-height:200px;overflow:auto;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+#log div{padding:3px 0}
+.stat{font:600 1.1rem system-ui,sans-serif}
+#edit{display:none;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0}
+#edit.on{display:block}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.eg label{font:14px system-ui,sans-serif;display:flex;align-items:center;gap:6px}
+.eg input{width:72px;font:15px system-ui,sans-serif;padding:5px;border-radius:6px;border:1px solid var(--line);background:var(--surf);color:var(--ink)}
+.leg{font:13px system-ui,sans-serif;color:var(--mute)}
+details{background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps li{counter-increment:s;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 14px 10px 56px;margin:10px 0;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:12px;top:8px;width:32px;height:32px;border-radius:50%;background:var(--pipe);color:var(--surf);font:700 17px/32px system-ui;text-align:center}
+footer{border-top:1px solid var(--line);padding:20px;text-align:center;color:var(--mute);font:14px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pipe)"/></marker>
+<marker id="arh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--hot)"/></marker>
+<marker id="arc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--cut)"/></marker>
+</defs></svg>
+<nav>
+<a href="#problem">Problem</a><a href="#sozler">Sözlər</a><a href="#qaydalar">2 qayda</a><a href="#qaliq">Qalıq şəbəkə</a><a href="#yol">Artırıcı yol</a><a href="#alg">Alqoritm</a><a href="#geri">Geri qövs</a><a href="#vizual">Canlı nümunə</a><a href="#kesik">Min kəsik</a><a href="#sayi">Sürət</a><a href="#tetbiq">Tətbiqlər</a><a href="#yoxla">Ədəbiyyat</a>
+</nav>
+<header>
+<h1>Maksimum axın və Ford–Fulkerson alqoritmi</h1>
+<p>Heç nə bilmədən başlayın. Hər anlayış şəkil və sadə dillə izah edilir, sonda canlı nümunədə özünüz addım-addım yoxlayırsınız.</p>
+</header>
+<main>
+
+<section id="problem">
+<h2>1. Problem nədir?</h2>
+<p>Təsəvvür edin: su anbarından (<b>s</b>) şəhərə (<b>t</b>) borular çəkilib. Hər boru müəyyən miqdardan çox su keçirə bilməz. Sual: <b>ən çoxu nə qədər suyu anbardan şəhərə çatdıra bilərik?</b> Bu, <b>maksimum axın problemidir</b>.</p>
+<figure>
+<svg viewBox="0 0 460 200" role="img" aria-label="Boru şəbəkəsi nümunəsi">
+<line class="ed" x1="79" y1="93" x2="207" y2="48"/><line class="ed" x1="79" y1="107" x2="207" y2="152"/>
+<line class="ed" x1="253" y1="48" x2="377" y2="92"/><line class="ed" x1="253" y1="152" x2="377" y2="108"/>
+<text class="lb" x="128" y="62">10</text><text class="lb" x="128" y="150">5</text><text class="lb" x="328" y="62">7</text><text class="lb" x="328" y="150">8</text>
+<circle class="nd e" cx="60" cy="100" r="20"/><circle class="nd" cx="230" cy="40" r="20"/><circle class="nd" cx="230" cy="160" r="20"/><circle class="nd e" cx="400" cy="100" r="20"/>
+<text class="w" x="60" y="105" text-anchor="middle">s</text><text x="230" y="45" text-anchor="middle">a</text><text x="230" y="165" text-anchor="middle">b</text><text class="w" x="400" y="105" text-anchor="middle">t</text>
+</svg>
+<figcaption>Dairələr: yerlər (təpələr). Oxlar: borular (qövslər). Ədədlər: boruların tutumu.</figcaption></figure>
+<p>Bu şəkildə yuxarı yol (s→a→t) ən çoxu 7, aşağı yol (s→b→t) ən çoxu 5 su keçirir, çünki hər yol ən dar borudan keçir. Cəmi 12. Böyük şəbəkələrdə cavabı belə «gözlə» tapmaq olmur, buna görə alqoritm lazımdır.</p>
+</section>
+
+<section id="sozler">
+<h2>2. Əsas sözlər</h2>
+<div class="scroll"><table>
+<tr><th>Termin</th><th>Sadə izahı</th></tr>
+<tr><td><b>Təpə</b></td><td>Şəbəkədəki yer (dairə).</td></tr>
+<tr><td><b>Qövs</b></td><td>Bir təpədən digərinə istiqamətli boru (ox).</td></tr>
+<tr><td><b>Mənbə s</b></td><td>Axının başladığı yer.</td></tr>
+<tr><td><b>Çıxış t</b></td><td>Axının çatmalı olduğu yer.</td></tr>
+<tr><td><b>Tutum</b></td><td>Borunun keçirə biləcəyi maksimum miqdar (sabit ədəd).</td></tr>
+<tr><td><b>Axın</b></td><td>Borudan hazırda həqiqətən keçən miqdar.</td></tr>
+<tr><td><b>Axının qiyməti</b></td><td>s-dən çıxan ümumi miqdar (t-yə çatan miqdarla eynidir).</td></tr>
+</table></div>
+</section>
+
+<section id="qaydalar">
+<h2>3. Axın üçün iki qayda</h2>
+<p>Axın «düzgün» sayılması üçün iki şərt ödənməlidir.</p>
+<div class="box"><p><b>Qayda 1: Tutumu aşma.</b> Heç bir borudan tutumundan çox su keçməz, mənfi də olmaz.</p></div>
+<figure>
+<svg viewBox="0 0 400 140" role="img" aria-label="Axın və tutum yazılışı">
+<line class="ed" x1="92" y1="55" x2="308" y2="55"/>
+<circle class="nd" cx="70" cy="55" r="20"/><circle class="nd" cx="330" cy="55" r="20"/>
+<text x="70" y="60" text-anchor="middle">u</text><text x="330" y="60" text-anchor="middle">v</text>
+<text class="lb" x="200" y="44" text-anchor="middle" style="font-size:20px">5 / 8</text>
+<text class="sm" x="200" y="95" text-anchor="middle">5 = indi axan miqdar (axın)</text>
+<text class="sm" x="200" y="115" text-anchor="middle">8 = maksimum olar (tutum). 5 ≤ 8 ✓</text>
+</svg>
+<figcaption>Bütün şəkillərdə qövsün üstündə «axın / tutum» yazılır.</figcaption></figure>
+<div class="box"><p><b>Qayda 2: Saxlanma.</b> s və t-dən başqa hər təpəyə nə qədər su girirsə, o qədər də çıxmalıdır. Təpədə su yığılmır və yoxdan yaranmır.</p></div>
+<figure>
+<svg viewBox="0 0 400 160" role="img" aria-label="Saxlanma qaydası">
+<line class="ed" x1="52" y1="38" x2="178" y2="70"/><line class="ed" x1="52" y1="122" x2="178" y2="90"/>
+<line class="ed" x1="222" y1="70" x2="348" y2="38"/><line class="ed" x1="222" y1="90" x2="348" y2="122"/>
+<text class="lb" x="105" y="48">3</text><text class="lb" x="105" y="122">4</text><text class="lb" x="290" y="48">5</text><text class="lb" x="290" y="122">2</text>
+<circle class="nd" cx="200" cy="80" r="22"/><text x="200" y="85" text-anchor="middle">v</text>
+<circle class="nd" cx="36" cy="34" r="14"/><circle class="nd" cx="36" cy="126" r="14"/><circle class="nd" cx="364" cy="34" r="14"/><circle class="nd" cx="364" cy="126" r="14"/>
+<text class="sm" x="200" y="12" text-anchor="middle">girən: 3 + 4 = 7   çıxan: 5 + 2 = 7 ✓</text>
+</svg>
+<figcaption>Girən cəm çıxan cəmə bərabərdir.</figcaption></figure>
+<p><b>Məqsəd:</b> bu iki qaydanı pozmadan s-dən çıxan miqdarı mümkün qədər böyük etmək.</p>
+</section>
+
+<section id="qaliq">
+<h2>4. Qalıq şəbəkə: «hələ nə qədər yer var?»</h2>
+<p>Alqoritmin ən vacib alətidir. Cari axına baxıb hər boru üçün iki sual veririk:</p>
+<ul>
+<li><b>İrəli:</b> bu boruya hələ nə qədər əlavə su göndərə bilərik? Cavab: <code>tutum − axın</code>.</li>
+<li><b>Geri:</b> bu borudakı suyun nə qədərini geri çəkib ləğv edə bilərik? Cavab: <code>axın</code>.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 560 230" role="img" aria-label="Qalıq şəbəkə qurulması">
+<text class="sm" x="10" y="20">Əvvəl: borunun vəziyyəti</text>
+<line class="ed" x1="102" y1="50" x2="278" y2="50"/>
+<circle class="nd" cx="80" cy="50" r="20"/><circle class="nd" cx="300" cy="50" r="20"/>
+<text x="80" y="55" text-anchor="middle">u</text><text x="300" y="55" text-anchor="middle">v</text>
+<text class="lb" x="190" y="40" text-anchor="middle">5 / 8</text>
+<text class="sm" x="10" y="120">Sonra: qalıq şəbəkə</text>
+<line class="ed" x1="102" y1="152" x2="278" y2="152"/>
+<line class="ed h d" x1="278" y1="178" x2="102" y2="178"/>
+<circle class="nd" cx="80" cy="165" r="20"/><circle class="nd" cx="300" cy="165" r="20"/>
+<text x="80" y="170" text-anchor="middle">u</text><text x="300" y="170" text-anchor="middle">v</text>
+<text class="lb" x="190" y="144" text-anchor="middle">3</text><text class="lb" x="190" y="198" text-anchor="middle" style="fill:var(--hot)">5</text>
+<text class="sm" x="335" y="156">irəli: 8 − 5 = 3 boş yer</text>
+<text class="sm" x="335" y="184" style="fill:var(--hot)">geri: 5 ləğv edə bilərik</text>
+</svg>
+<figcaption>Düz xətt: irəli boş yer. Qırıq narıncı xətt: geri qayıtmaq imkanı.</figcaption></figure>
+<p>Qalıq şəbəkəyə yalnız ədədi <b>0-dan böyük</b> olan oxlar daxil edilir. Dolu boru irəli oxu itirir, boş boru geri oxu itirir.</p>
+</section>
+
+<section id="yol">
+<h2>5. Artırıcı yol və darboğaz</h2>
+<p><b>Artırıcı yol</b> qalıq şəbəkədə s-dən t-yə gedən istənilən yoldur. Yəni boş yer olan borularla s-dən t-yə çatmaq mümkündür. Belə yol varsa, axını hələ artırmaq olar.</p>
+<p>Yol boyu ən az boş yer olan borunun yeri <b>darboğaz</b> adlanır. Yolla ancaq o qədər əlavə göndərə bilərik, çünki ən dar yer hamıdan əvvəl dolur.</p>
+<figure>
+<svg viewBox="0 0 520 140" role="img" aria-label="Darboğaz nümunəsi">
+<line class="ed h" x1="72" y1="55" x2="168" y2="55"/><line class="ed h" x1="212" y1="55" x2="308" y2="55"/><line class="ed h" x1="352" y1="55" x2="448" y2="55"/>
+<circle class="nd e" cx="50" cy="55" r="20"/><circle class="nd" cx="190" cy="55" r="20"/><circle class="nd" cx="330" cy="55" r="20"/><circle class="nd e" cx="470" cy="55" r="20"/>
+<text class="w" x="50" y="60" text-anchor="middle">s</text><text x="190" y="60" text-anchor="middle">a</text><text x="330" y="60" text-anchor="middle">b</text><text class="w" x="470" y="60" text-anchor="middle">t</text>
+<text class="lb" x="120" y="42" text-anchor="middle">7</text><text class="lb" x="260" y="42" text-anchor="middle" style="fill:var(--hot);font-size:20px">3</text><text class="lb" x="400" y="42" text-anchor="middle">9</text>
+<text class="sm" x="260" y="110" text-anchor="middle">ən dar yer = 3 → bu yolla 3 vahid göndəririk (Δ = 3)</text>
+</svg>
+<figcaption>Yolun boş yerləri 7, 3, 9. Minimum 3 olduğundan göndərə biləcəyimiz miqdar 3-dür.</figcaption></figure>
+<p>Göndərəndə yol üzrə: irəli oxlarda axın <b>artır</b>, geri oxlarda axın <b>azalır</b>. Ümumi axın Δ qədər böyüyür.</p>
+</section>
+
+<section id="alg">
+<h2>6. Ford–Falkerson: alqoritm 3 addımda</h2>
+<ol class="steps">
+<li><b>Başla:</b> bütün borularda axın 0-dır.</li>
+<li><b>Yol tap:</b> qalıq şəbəkədə s-dən t-yə boş yer olan yol axtar.<br>Yol varsa: darboğazı (ən dar yeri) tap, o qədər göndər, qalıq şəbəkəni yenilə və 2-ci addımı təkrarla.</li>
+<li><b>Dayan:</b> yol qalmayıbsa, indiki axın <b>maksimumdur</b>. Cavab: s-dən çıxan ümumi miqdar.</li>
+</ol>
+<div class="box"><p><b>Qısaca:</b> «Boş yol tap, ən dar yerin qədər göndər, yol qalmayana qədər təkrarla.»</p></div>
+<h3>Yolu necə seçək?</h3>
+<p>Ford–Falkerson deyir ki, hər hansı yol tapın. Yolun axtarış üsulundan asılı olaraq iki variant var:</p>
+<table><tr><th>Üsul</th><th>Necə axtarır</th><th>Ad</th></tr>
+<tr><td>DFS</td><td>Bir istiqamətdə dərinə gedir, çıxılmaz olarsa geri qayıdır.</td><td>Klassik Ford–Falkerson</td></tr>
+<tr><td>BFS</td><td>Əvvəlcə s-ə ən yaxın təpələri yoxlayır, sonra daha uzaqlara keçir. Ən az qövsli yolu tapır.</td><td>Edmonds–Karp</td></tr></table>
+<p>BFS variantı (Edmonds–Karp) Ford–Falkerson-un yolu seçən, daha etibarlı formasıdır. Aşağıdakı canlı nümunədə ikisini də sınaya bilərsiniz.</p>
+</section>
+
+<section id="geri">
+<h2>7. Niyə geri oxlar lazımdır?</h2>
+<p>Alqoritm bəzən pis yol seçir. Geri oxlar bu səhvi düzəltməyə imkan verir. Bunu bir nümunədə görək.</p>
+<p><b>Şəbəkə:</b> bütün boruların tutumu 10-dur, yalnız ortadakı a→b borusunun tutumu 1-dir. Maksimum axın 20-dir, çünki s-dən çıxan iki boru 10 + 10 keçirir.</p>
+<figure>
+<svg viewBox="0 0 460 200" role="img" aria-label="Başlanğıc şəbəkə və pis yol">
+<line class="ed h" x1="79" y1="93" x2="207" y2="48"/>
+<line class="ed" x1="79" y1="107" x2="207" y2="152"/>
+<line class="ed" x1="253" y1="48" x2="377" y2="92"/>
+<line class="ed h" x1="253" y1="152" x2="377" y2="108"/>
+<line class="ed h" x1="230" y1="64" x2="230" y2="136"/>
+<text class="lb" x="128" y="62" style="fill:var(--hot)">10</text><text class="lb" x="128" y="150">10</text><text class="lb" x="328" y="62">10</text><text class="lb" x="328" y="150" style="fill:var(--hot)">10</text>
+<text class="lb" x="246" y="104" style="fill:var(--hot)">1</text>
+<circle class="nd e" cx="60" cy="100" r="20"/><circle class="nd" cx="230" cy="40" r="20"/><circle class="nd" cx="230" cy="160" r="20"/><circle class="nd e" cx="400" cy="100" r="20"/>
+<text class="w" x="60" y="105" text-anchor="middle">s</text><text x="230" y="45" text-anchor="middle">a</text><text x="230" y="165" text-anchor="middle">b</text><text class="w" x="400" y="105" text-anchor="middle">t</text>
+</svg>
+<figcaption>Başlanğıc şəbəkə. Rəqəmlər tutumdur. Narıncı: 1-ci addımda seçilən pis yol s → a → b → t.</figcaption></figure>
+<p><b>1-ci addım (pis seçim):</b> alqoritm narıncı yolu seçir. Boş yerlər 10, 1, 10-dur, ən dar yer ortadakı borudur (1). Ona görə cəmi <b>1</b> vahid göndərilir və yolun üç borusunda da axın 1 olur: s→a 1/10, a→b 1/1, b→t 1/10. Ortadakı boru artıq doludur.</p>
+<p><b>Qalıq şəbəkə:</b> aşağıdakı şəkil 1-ci addımdan sonrakı vəziyyətdir. <b>Bu şəkildə rəqəmlər boş yerdir</b> (tutum − axın), axın deyil. Ona görə s→a = 10 − 1 = <b>9</b>, b→t = 10 − 1 = <b>9</b>, toxunulmamış s→b və a→t isə 10-dur. Qırıq ox (b→a, 1) geri oxdur: ortadakı borudakı 1 vahidi geri götürmək olar.</p>
+<figure>
+<svg viewBox="0 0 460 200" role="img" aria-label="Geri oxdan istifadə">
+<line class="ed" x1="79" y1="93" x2="207" y2="48"/>
+<line class="ed h" x1="79" y1="107" x2="207" y2="152"/>
+<line class="ed h" x1="253" y1="48" x2="377" y2="92"/>
+<line class="ed" x1="253" y1="152" x2="377" y2="108"/>
+<line class="ed h d" x1="230" y1="136" x2="230" y2="64"/>
+<text class="lb" x="128" y="62">9</text><text class="lb" x="128" y="150" style="fill:var(--hot)">10</text><text class="lb" x="328" y="62" style="fill:var(--hot)">10</text><text class="lb" x="328" y="150">9</text>
+<text class="lb" x="262" y="104" style="fill:var(--hot)">1 (geri)</text>
+<circle class="nd e" cx="60" cy="100" r="20"/><circle class="nd" cx="230" cy="40" r="20"/><circle class="nd" cx="230" cy="160" r="20"/><circle class="nd e" cx="400" cy="100" r="20"/>
+<text class="w" x="60" y="105" text-anchor="middle">s</text><text x="230" y="45" text-anchor="middle">a</text><text x="230" y="165" text-anchor="middle">b</text><text class="w" x="400" y="105" text-anchor="middle">t</text>
+</svg>
+<figcaption>1-ci addımdan sonrakı qalıq şəbəkə. Rəqəmlər boş yerdir. Narıncı: növbəti seçilən yol s → b → a → t. Ən dar yeri geri oxdur (1).</figcaption></figure>
+<p><b>2-ci addım:</b> narıncı yol s→b→a→t seçilir. Boş yerlər 10, 1 (geri), 10-dur, ən dar yer 1-dir, ona görə 1 vahid göndərilir. s→b və a→t borularında axın 1 artır, ortadakı a→b borusunda axın 1 azalır və yenidən 0 olur. Ümumi axın 2 olur.</p>
+<p><b>Sonra:</b> s→a→t ilə 9 vahid, s→b→t ilə 9 vahid göndərilir. Cəmi 2 + 9 + 9 = <b>20</b>, yəni maksimum axın.</p>
+<p>Geri oxlar olmasa alqoritm 2-ci addımı edə bilməzdi və 20 əvəzinə <b>19</b>-da ilişib qalardı.</p>
+</section>
+
+<section id="vizual">
+<h2>8. Canlı nümunə: özünüz addım-addım izləyin</h2>
+<p>«Növbəti addım» düyməsinə basın. Hər basışda bir artırıcı yol tapılır və axın artır. Qalın xətlər çox axın deməkdir.</p>
+<div class="viz">
+<div class="ctl">
+<button class="p" id="bStep">Növbəti addım</button>
+<button id="bAuto">Avtomatik işlət</button>
+<button id="bBack">Geri addım</button>
+<button id="bEdit">Rəqəmləri dəyiş</button>
+<button id="bReset">Sıfırla</button>
+<label>Qraf:
+<select id="gsel"><option value="a">1. Klassik qraf (standart cavab 23)</option><option value="b">2. Geri ox nümunəsi (standart cavab 20)</option><option value="c">3. Sadə qraf (standart cavab 5)</option><option value="d">4. Boru şəbəkəsi, 1-ci bölmə (standart cavab 12)</option></select></label>
+<label>Yol axtarışı:
+<select id="mode"><option value="bfs">BFS (ən qısa yol, Edmonds–Karp)</option><option value="dfs">DFS (hər hansı yol)</option></select></label>
+</div>
+<div id="edit"></div>
+<svg id="svg" viewBox="0 0 600 300" role="img" aria-label="Axın şəbəkəsi"></svg>
+<div class="stat">Cari axın: <span id="tot">0</span></div>
+<div class="leg">Yazı: axın / tutum. Narıncı: seçilmiş yol (qırıq xətt = geri ox). Çəhrayı: minimum kəsik (sonda).</div>
+<div id="log" aria-live="polite"></div>
+</div>
+<p>İlk qrafda standart rəqəmlərlə sonda cavab <b>23</b> olur. Rəqəmləri dəyişsəniz cavab da dəyişər. Yol qalmadıqda s-dən çata bildiyiniz təpələr bir tərəfdə qalır, qalanları o biri tərəfdə. Aralarındakı dolu borular <b>minimum kəsiyi</b> göstərir. Bunu növbəti bölmədə izah edirik.</p>
+</section>
+
+<section id="kesik">
+<h2>9. Niyə dayandıqda cavab düzgündür? Minimum kəsik</h2>
+<p><b>Kəsik</b> şəbəkəni iki hissəyə bölməkdir: s-in tərəfi (S) və t-nin tərəfi (T). Kəsiyin tutumu S-dən T-yə gedən boruların tutumları cəmidir.</p>
+<figure>
+<svg viewBox="0 0 460 200" role="img" aria-label="Kəsik nümunəsi">
+<line class="ed" x1="79" y1="93" x2="207" y2="48"/>
+<line class="ed c" x1="79" y1="107" x2="207" y2="152"/>
+<line class="ed c" x1="253" y1="48" x2="377" y2="92"/>
+<line class="ed" x1="253" y1="152" x2="377" y2="108"/>
+<line x1="100" y1="190" x2="330" y2="10" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/>
+<text class="lb" x="128" y="62">3</text><text class="lb" x="128" y="150" style="fill:var(--cut)">2</text><text class="lb" x="328" y="62" style="fill:var(--cut)">2</text><text class="lb" x="328" y="150">3</text>
+<circle class="nd e" cx="60" cy="100" r="20"/><circle class="nd" cx="230" cy="40" r="20"/><circle class="nd" cx="230" cy="160" r="20"/><circle class="nd e" cx="400" cy="100" r="20"/>
+<text class="w" x="60" y="105" text-anchor="middle">s</text><text x="230" y="45" text-anchor="middle">a</text><text x="230" y="165" text-anchor="middle">b</text><text class="w" x="400" y="105" text-anchor="middle">t</text>
+<text class="sm" x="30" y="30">S = {s, a}</text><text class="sm" x="340" y="188">T = {b, t}</text>
+</svg>
+<figcaption>Kəsən borular: s→b (2) və a→t (2). Kəsiyin tutumu 2 + 2 = 4.</figcaption></figure>
+<p>Mühüm fikir: s-dən t-yə gedən bütün su bu kəsikdən keçməlidir. Deməli, axın heç vaxt <b>istənilən kəsiyin tutumundan çox ola bilməz</b>. Yuxarıdakı şəbəkədə axın 4-dən çox ola bilməz.</p>
+<div class="box"><p><b>Maksimum axın – minimum kəsik teoremi:</b> maksimum axının qiyməti minimum kəsiyin tutumuna bərabərdir.</p></div>
+<p>Alqoritm dayananda S çoxluğu s-dən boş yerli borularla çata bildiyimiz təpələrdir. S-dən T-yə gedən boruların hamısı tam doludur (əks halda yol olardı). Beləliklə, axın bir kəsiyin tutumuna bərabərdir və bundan çox ola bilməz. Buna görə dayanma anında cavab həmişə düzgündür.</p>
+</section>
+
+<section id="sayi">
+<h2>10. Alqoritm nə qədər sürətlidir?</h2>
+<ul>
+<li><b>Tam tutumlarda</b> hər addım axını ən azı 1 artırır. Deməli, addımların sayı maksimum axının qiymətindən çox deyil.</li>
+<li><b>Pis hal:</b> mərkəzdə tutumu 1 olan boru varsa və alqoritm pis yol seçirsə, iki böyük yol arasında hər dəfə cəmi 1 vahid keçirə bilər. Tutumlar 1000 olanda 2000 addım lazım olur.</li>
+<li><b>Kəsr (irrasional) tutumlarda</b> klassik variant heç dayanmaya da bilər.</li>
+<li><b>Edmonds–Karp (BFS)</b> bu problemləri həll edir: addımların sayı tutumlardan asılı olmur və ən çoxu təxminən (təpələr sayı × qövslər sayı) qədərdir.</li>
+</ul>
+<div class="box warn"><b>Xatırlatma.</b> Tutumlar böyük olsa belə BFS sürəti saxlayır.</div>
+</section>
+
+<section id="tetbiq">
+<h2>11. Harada işlənir?</h2>
+<ul>
+<li><b>Uyğunlaşdırma:</b> işçiləri vəzifələrə, tələbələri qruplara maksimum sayda təyin etmək.</li>
+<li><b>Nəqliyyat və şəbəkə:</b> yol, boru kəməri, internet trafiki, elektrik xətləri.</li>
+<li><b>Etibarlılıq:</b> şəbəkəni ayırmaq üçün neçə xətt kəsmək lazımdır (minimum kəsik).</li>
+<li><b>Şəkil emalı:</b> təsvirdə ön və arxa planı ayırmaq.</li>
+<li><b>Layihə seçimi:</b> gəlir və asılılıqlar arasında ən sərfəli seçim.</li>
+</ul>
+</section>
+
+<section id="yoxla">
+<h2>12. Ədəbiyyat</h2>
+<p>Cormen, Leiserson, Rivest, Stein, <i>Introduction to Algorithms</i> (Maximum Flow fəsli). Kleinberg, Tardos, <i>Algorithm Design</i> (Network Flow fəsli). Ford L. R., Fulkerson D. R., <i>Maximal flow through a network</i> (1956).</p>
+</section>
+</main>
+<footer>Alqoritmlər fənni üçün tədris materialı</footer>
+
+<script>
+(function(){
+var N=['s','1','2','3','4','t'];
+var P=[[60,150],[200,55],[200,245],[400,55],[400,245],[540,150]];
+var G={a:[[0,1,16],[0,2,13],[1,3,12],[2,1,4],[2,4,14],[3,2,9],[3,5,20],[4,3,7],[4,5,4]],
+b:[[0,1,10],[0,2,10],[1,2,1],[1,5,10],[2,5,10]],
+c:[[0,1,5],[1,5,3],[0,2,2],[2,5,4]],
+d:[[0,1,10],[0,2,5],[1,5,7],[2,5,8]]};
+function clone(x){return JSON.parse(JSON.stringify(x))}
+var E=clone(G.a),hist=[],logs=[];
+var f,total,done,cur,cutSet,timer=null,k=0;
+var svg=document.getElementById('svg'),logEl=document.getElementById('log'),totEl=document.getElementById('tot');
+function adj(){
+  var a=N.map(function(){return[]});
+  E.forEach(function(e,i){
+    if(f[i]<e[2]) a[e[0]].push({to:e[1],cap:e[2]-f[i],i:i,d:1});
+    if(f[i]>0) a[e[1]].push({to:e[0],cap:f[i],i:i,d:-1});
+  });
+  return a;
+}
+function find(){
+  var a=adj(),mode=document.getElementById('mode').value;
+  var prev=N.map(function(){return null}),seen=N.map(function(){return false});
+  seen[0]=true;
+  if(mode==='bfs'){
+    var q=[0];
+    while(q.length&&!seen[5]){var u=q.shift();
+      a[u].forEach(function(x){if(!seen[x.to]){seen[x.to]=true;prev[x.to]={u:u,x:x};q.push(x.to)}})}
+  }else{
+    (function dfs(u){seen[u]=true;
+      for(var j=0;j<a[u].length&&!seen[5];j++){var x=a[u][j];
+        if(!seen[x.to]){prev[x.to]={u:u,x:x};dfs(x.to)}}})(0);
+  }
+  if(!seen[5]) return {path:null,reach:seen};
+  var p=[],v=5;
+  while(v!==0){p.unshift(prev[v]);v=prev[v].u}
+  return {path:p};
+}
+function say(t){logs.push(t);renderLog()}
+function renderLog(){logEl.innerHTML='';logs.forEach(function(t){var d=document.createElement('div');d.textContent=t;logEl.appendChild(d)});logEl.scrollTop=logEl.scrollHeight}
+function reset(){
+  stop();f=E.map(function(){return 0});total=0;done=false;cur=null;cutSet=null;k=0;
+  logs=[];hist=[];totEl.textContent='0';
+  say('Başlanğıc: bütün borularda axın 0-dır. «Növbəti addım» düyməsinə basın.');draw();
+}
+function step(){
+  if(done){stop();return}
+  hist.push({f:f.slice(),total:total,k:k,cur:cur,cutSet:cutSet,done:done,logs:logs.slice()});
+  var r=find();
+  if(!r.path){
+    done=true;cur=null;cutSet=r.reach;
+    var S=[],T=[];N.forEach(function(n,i){if(!E.some(function(e){return e[0]===i||e[1]===i}))return;(r.reach[i]?S:T).push(n)});
+    var c=0;E.forEach(function(e){if(r.reach[e[0]]&&!r.reach[e[1]])c+=e[2]});
+    say('Boş yerli yol qalmadı, deməli axın maksimumdur: '+total+'.');
+    say('s-dən çatılan təpələr S = {'+S.join(', ')+'}, qalanlar T = {'+T.join(', ')+'}. S→T boruları (çəhrayı) tam doludur, cəmi '+c+'.');
+    stop();draw();return;
+  }
+  var d=Infinity;
+  r.path.forEach(function(s){d=Math.min(d,s.x.cap)});
+  r.path.forEach(function(s){f[s.x.i]+=s.x.d*d});
+  total+=d;k++;
+  cur=r.path.map(function(s){return{i:s.x.i,d:s.x.d}});
+  var txt='s';r.path.forEach(function(s){txt+=(s.x.d<0?' ⇠ ':' → ')+N[s.x.to]});
+  var back=r.path.some(function(s){return s.x.d<0});
+  say(k+'. addım. Yol: '+txt+'. Ən dar yer '+d+' olduğundan '+d+' vahid göndərdik'+(back?' (⇠ geri ox istifadə olundu)':'')+'. Ümumi axın: '+total+'.');
+  totEl.textContent=total;draw();
+}
+function stop(){if(timer){clearInterval(timer);timer=null}document.getElementById('bAuto').textContent='Avtomatik işlət'}
+function draw(){
+  var h='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>';
+  E.forEach(function(e,i){
+    var a=P[e[0]],b=P[e[1]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy),ux=dx/L,uy=dy/L;
+    var x1=a[0]+ux*24,y1=a[1]+uy*24,x2=b[0]-ux*27,y2=b[1]-uy*27;
+    var on=cur&&cur.filter(function(c){return c.i===i})[0];
+    var isCut=cutSet&&cutSet[e[0]]&&!cutSet[e[1]];
+    var col=on?'var(--hot)':isCut?'var(--cut)':'var(--pipe)';
+    var w=on||isCut?4:2+3*f[i]/e[2];
+    h+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+w+'"'+(on&&on.d<0?' stroke-dasharray="7 5"':'')+' marker-end="url(#ar)" opacity="'+(f[i]===0&&!on&&!isCut?.55:1)+'"/>';
+    var mx=(x1+x2)/2-uy*15,my=(y1+y2)/2+ux*15;
+    h+='<text x="'+mx+'" y="'+(my+4)+'" text-anchor="middle" font-size="14" font-family="system-ui" font-weight="600" fill="var(--ink)" stroke="var(--surf)" stroke-width="4" paint-order="stroke">'+f[i]+'/'+e[2]+'</text>';
+  });
+  N.forEach(function(n,i){
+    if(!E.some(function(e){return e[0]===i||e[1]===i}))return;
+    var inS=cutSet&&cutSet[i];
+    h+='<circle cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="22" fill="'+(i===0||i===5?'var(--pipe)':'var(--surf)')+'" stroke="'+(cutSet?(inS?'var(--cut)':'var(--mute)'):'var(--pipe)')+'" stroke-width="3"/>';
+    h+='<text x="'+P[i][0]+'" y="'+(P[i][1]+5)+'" text-anchor="middle" font-size="16" font-weight="700" font-family="system-ui" fill="'+(i===0||i===5?'var(--surf)':'var(--ink)')+'">'+n+'</text>';
+  });
+  svg.innerHTML=h;
+}
+document.getElementById('bStep').onclick=function(){stop();step()};
+document.getElementById('bReset').onclick=reset;
+document.getElementById('bBack').onclick=function(){stop();var h=hist.pop();if(!h)return;f=h.f;total=h.total;k=h.k;cur=h.cur;cutSet=h.cutSet;done=h.done;logs=h.logs;totEl.textContent=total;renderLog();draw()};
+function buildEdit(){
+  var ed=document.getElementById('edit'),h='<div class="eg">';
+  E.forEach(function(e,i){h+='<label>'+N[e[0]]+' → '+N[e[1]]+' <input type="number" min="1" max="999" step="1" value="'+e[2]+'" data-i="'+i+'"></label>'});
+  h+='</div><div class="ctl"><button class="p" id="eApply">Tətbiq et</button><button id="eDef">Standart rəqəmlər</button><button id="eClose">Bağla</button></div><div class="leg">Tutumları dəyişin (1–999, tam ədəd). «Tətbiq et» nümunəni yeni rəqəmlərlə sıfırdan başladır.</div>';
+  ed.innerHTML=h;
+  document.getElementById('eApply').onclick=function(){
+    ed.querySelectorAll('input').forEach(function(inp){var v=Math.round(Number(inp.value));if(v>=1&&v<=999)E[Number(inp.getAttribute('data-i'))][2]=v});
+    reset();buildEdit();
+  };
+  document.getElementById('eDef').onclick=function(){E=clone(G[document.getElementById('gsel').value]);reset();buildEdit()};
+  document.getElementById('eClose').onclick=function(){ed.classList.remove('on')};
+}
+document.getElementById('bEdit').onclick=function(){buildEdit();document.getElementById('edit').classList.toggle('on')};
+document.getElementById('gsel').onchange=function(){E=clone(G[this.value]);reset();buildEdit()};
+document.getElementById('mode').onchange=reset;
+document.getElementById('bAuto').onclick=function(){
+  if(timer){stop();return}
+  if(done)reset();
+  this.textContent='Dayandır';
+  timer=setInterval(step,1000);
+};
+reset();
+})();
+</script>
+</body>
+</html>
